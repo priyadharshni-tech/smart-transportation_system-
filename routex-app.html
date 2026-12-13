@@ -1,0 +1,1055 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>RouteX – SECE Bus Information</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet"/>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Nunito',sans-serif;background:#eef2ff;min-height:100vh;color:#0f172a}
+button{cursor:pointer;font-family:'Nunito',sans-serif}
+input,select{font-family:'Nunito',sans-serif}
+
+/* ── Layout ── */
+#root{max-width:480px;margin:0 auto;min-height:100vh;position:relative;background:#fff;box-shadow:0 0 60px rgba(0,0,0,.15)}
+.page-wrap{padding-bottom:84px;min-height:calc(100vh - 64px)}
+
+/* ── Header ── */
+.hdr{background:linear-gradient(135deg,#1e3a8a,#2563eb);padding:14px 18px;position:sticky;top:0;z-index:200;box-shadow:0 2px 20px rgba(30,58,138,.4)}
+.hdr-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.logo{display:flex;align-items:center;gap:10px}
+.logo-icon{width:40px;height:40px;background:#fff;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:1.4rem;box-shadow:0 2px 8px rgba(0,0,0,.2)}
+.logo-text h1{color:#fff;font-size:1.45rem;font-weight:900;line-height:1}
+.logo-text p{color:#bfdbfe;font-size:.72rem;font-weight:600;margin-top:2px}
+.hdr-actions{display:flex;gap:8px}
+.hdr-btn{background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.3);color:#fff;padding:6px 12px;border-radius:10px;font-size:.8rem;font-weight:700;transition:.15s}
+.hdr-btn:hover{background:rgba(255,255,255,.3)}
+
+/* ── Bottom Nav ── */
+.bnav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:480px;background:#fff;border-top:2px solid #e0e7ff;display:flex;z-index:200;box-shadow:0 -4px 20px rgba(30,58,138,.1)}
+.nav-btn{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:9px 4px 10px;border:none;background:transparent;color:#94a3b8;font-size:.68rem;font-weight:800;gap:3px;border-top:3px solid transparent;transition:.15s}
+.nav-btn.active{color:#2563eb;border-top-color:#2563eb;background:#eff6ff}
+.nav-icon{font-size:1.35rem;line-height:1}
+
+/* ── Hero ── */
+.hero{background:linear-gradient(155deg,#1e3a8a,#2563eb,#3b82f6);padding:32px 20px 52px;text-align:center;position:relative;overflow:hidden}
+.hero::before{content:'';position:absolute;width:220px;height:220px;border-radius:50%;background:rgba(255,255,255,.07);top:-60px;right:-50px}
+.hero::after{content:'';position:absolute;width:180px;height:180px;border-radius:50%;background:rgba(255,255,255,.05);bottom:-60px;left:-50px}
+.hero-tag{background:rgba(255,255,255,.2);color:#fff;border:1px solid rgba(255,255,255,.35);padding:5px 14px;border-radius:20px;font-size:.75rem;font-weight:800;margin-bottom:14px;display:inline-block}
+.hero h2{color:#fff;font-size:1.75rem;font-weight:900;margin-bottom:6px;position:relative;z-index:1}
+.hero p{color:#bfdbfe;font-size:.9rem;font-weight:600;margin-bottom:24px;position:relative;z-index:1}
+.voice-big-btn{display:inline-flex;align-items:center;gap:12px;background:#fff;color:#1e3a8a;border:none;border-radius:50px;padding:16px 30px;font-size:1.1rem;font-weight:900;box-shadow:0 8px 30px rgba(0,0,0,.2);transition:.15s;position:relative;z-index:1}
+.voice-big-btn:hover{transform:translateY(-2px);box-shadow:0 12px 40px rgba(0,0,0,.25)}
+.voice-big-btn:active{transform:scale(.97)}
+.voice-big-btn .mic-dot{width:38px;height:38px;background:linear-gradient(135deg,#dc2626,#ef4444);border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:1.1rem}
+
+/* ── Search Bar ── */
+.search-outer{margin:-24px 16px 0;position:relative;z-index:10}
+.search-bar{display:flex;align-items:center;background:#fff;border-radius:20px;box-shadow:0 6px 30px rgba(30,58,138,.15);border:2px solid transparent;overflow:hidden;transition:.2s}
+.search-bar:focus-within{border-color:#3b82f6}
+.search-bar .si{padding:0 12px;font-size:1.1rem;color:#94a3b8;flex-shrink:0}
+.search-bar input{flex:1;border:none;outline:none;padding:16px 6px;font-size:1rem;font-weight:700;color:#0f172a;background:transparent}
+.search-bar input::placeholder{color:#94a3b8;font-weight:600}
+.search-bar .go{background:#2563eb;color:#fff;border:none;padding:14px 20px;font-size:.9rem;font-weight:900;transition:.15s;white-space:nowrap}
+.search-bar .go:hover{background:#1e3a8a}
+
+/* ── Section ── */
+.sec{padding:20px 16px 0}
+.sec-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.sec-hdr h3{font-size:1rem;font-weight:900;color:#0f172a}
+.sec-link{background:none;border:none;color:#2563eb;font-size:.82rem;font-weight:800}
+
+/* ── Chips ── */
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{background:#fff;border:2px solid #c7d2fe;color:#1e3a8a;font-weight:800;font-size:.85rem;padding:8px 14px;border-radius:14px;transition:.15s;box-shadow:0 2px 6px rgba(30,58,138,.08);min-height:42px}
+.chip:hover{background:#2563eb;color:#fff;border-color:#2563eb;transform:translateY(-2px)}
+.chip.fav{border-color:#fca5a5;color:#991b1b}
+.chip.fav:hover{background:#dc2626;border-color:#dc2626;color:#fff}
+
+/* ── Bus Card ── */
+.card{background:#fff;border-radius:20px;box-shadow:0 4px 20px rgba(30,58,138,.1);margin-bottom:14px;overflow:hidden;border:2px solid #e0e7ff;transition:.18s}
+.card:hover{transform:translateY(-3px);box-shadow:0 10px 36px rgba(30,58,138,.18)}
+.card.is-next{border-color:#2563eb}
+.card-next-banner{background:linear-gradient(90deg,#1e3a8a,#2563eb);color:#fff;padding:7px 16px;font-size:.8rem;font-weight:900;letter-spacing:.5px}
+.card-body{padding:16px}
+.card-top{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:12px}
+.bus-num-badge{display:flex;align-items:center;gap:8px;padding:6px 14px;border-radius:12px;font-size:1.4rem;font-weight:900;border:2px solid}
+.time-col{text-align:right}
+.time-big{font-size:1.3rem;font-weight:900;line-height:1}
+.time-sub{font-size:.75rem;font-weight:700;color:#2563eb;margin-top:3px}
+.time-now{background:#16a34a;color:#fff;font-size:.7rem;font-weight:800;padding:2px 8px;border-radius:10px;margin-top:3px;display:inline-block}
+.time-soon{color:#dc2626;font-size:.75rem;font-weight:800;margin-top:3px}
+
+/* ── Route Display ── */
+.route-row{background:linear-gradient(135deg,#f0f9ff,#eff6ff);border:1.5px solid #bae6fd;border-radius:12px;padding:10px 12px;display:flex;align-items:center;margin-bottom:10px}
+.route-stop{flex:1;text-align:center}
+.rs-name{font-size:.88rem;font-weight:900;color:#1e3a8a}
+.rs-lbl{font-size:.62rem;font-weight:700;color:#94a3b8;text-transform:uppercase;letter-spacing:.5px;margin-bottom:2px}
+.route-arr{color:#94a3b8;padding:0 6px;font-size:.9rem}
+.route-via{background:#2563eb;color:#fff;font-size:.72rem;font-weight:800;padding:4px 10px;border-radius:20px}
+
+/* ── Badges ── */
+.badges{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.badge{display:inline-flex;align-items:center;gap:3px;font-size:.7rem;font-weight:800;padding:3px 9px;border-radius:20px}
+.b-pub{background:#dcfce7;color:#166534}
+.b-prv{background:#fef3c7;color:#92400e}
+.b-sch{background:#e0e7ff;color:#3730a3}
+.b-dir{background:#fdf4ff;color:#7e22ce}
+
+/* ── Card Actions ── */
+.card-actions{display:flex;gap:8px;flex-wrap:wrap}
+.ca-btn{display:flex;align-items:center;gap:5px;border:none;border-radius:10px;padding:9px 14px;font-size:.82rem;font-weight:800;transition:.15s;min-height:42px}
+.ca-hear{background:#2563eb;color:#fff}
+.ca-hear:hover{background:#1e3a8a}
+.ca-fav{background:#fff;border:2px solid #fca5a5;color:#dc2626}
+.ca-fav:hover{background:#fef2f2}
+.ca-fav.saved{background:#fef2f2;border-color:#dc2626}
+.ca-more{background:#f8fafc;border:2px solid #e2e8f0;color:#475569;margin-left:auto}
+
+/* ── Expanded ── */
+.expanded{border-top:2px solid #f1f5f9;margin-top:10px;padding-top:10px;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.exp-box{background:#f8fafc;border-radius:10px;padding:9px 11px}
+.exp-k{font-size:.63rem;font-weight:700;color:#94a3b8;text-transform:uppercase;letter-spacing:.5px;margin-bottom:2px}
+.exp-v{font-size:.86rem;font-weight:800}
+.exp-note{font-size:.68rem;color:#94a3b8;font-style:italic;grid-column:1/-1;text-align:center;margin-top:4px}
+
+/* ── Empty / Loading ── */
+.empty{text-align:center;padding:40px 20px;background:#fff;border-radius:20px;border:2px dashed #c7d2fe}
+.empty .ei{font-size:3rem;margin-bottom:12px}
+.empty h3{font-size:1.05rem;font-weight:800;color:#334155;margin-bottom:6px}
+.empty p{font-size:.85rem;color:#94a3b8}
+.loader{display:flex;flex-direction:column;align-items:center;padding:50px 20px;gap:14px}
+.spin{width:42px;height:42px;border:4px solid #e0e7ff;border-top-color:#2563eb;border-radius:50%;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* ── Filters ── */
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.flt{padding:7px 14px;border-radius:20px;font-size:.8rem;font-weight:800;border:2px solid #e0e7ff;background:#fff;color:#475569;transition:.15s}
+.flt.on{background:#2563eb;color:#fff;border-color:#2563eb}
+.flt:hover:not(.on){border-color:#3b82f6;color:#2563eb}
+
+/* ── Voice Modal ── */
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.65);z-index:500;display:flex;align-items:center;justify-content:center;padding:20px;backdrop-filter:blur(4px)}
+.voice-modal{background:#fff;border-radius:28px;padding:32px 24px;width:100%;max-width:360px;text-align:center;box-shadow:0 24px 80px rgba(0,0,0,.3);animation:popIn .25s ease both}
+@keyframes popIn{from{transform:scale(.9);opacity:0}to{transform:scale(1);opacity:1}}
+.mic-ring{width:110px;height:110px;border-radius:50%;border:none;display:flex;align-items:center;justify-content:center;margin:0 auto 20px;font-size:2.5rem;transition:.2s}
+.mic-ring.idle{background:linear-gradient(135deg,#2563eb,#3b82f6);box-shadow:0 8px 30px rgba(37,99,235,.4)}
+.mic-ring.live{background:linear-gradient(135deg,#dc2626,#ef4444);box-shadow:0 8px 30px rgba(220,38,38,.4);animation:pulse 1.1s ease infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(220,38,38,.5)}70%{box-shadow:0 0 0 22px rgba(220,38,38,0)}100%{box-shadow:0 0 0 0 rgba(220,38,38,0)}}
+.mic-status{font-size:1.1rem;font-weight:900;margin-bottom:8px}
+.mic-hint{font-size:.85rem;color:#94a3b8;margin-bottom:16px}
+.transcript-preview{background:#eff6ff;border:2px solid #bfdbfe;border-radius:12px;padding:11px 14px;font-size:.95rem;font-weight:700;color:#1e3a8a;min-height:46px;margin-bottom:14px}
+.mic-cancel{background:#f1f5f9;border:none;border-radius:12px;padding:10px 24px;font-size:.88rem;font-weight:700;color:#475569;transition:.15s}
+.mic-cancel:hover{background:#e2e8f0}
+
+/* ── Settings ── */
+.set-card{background:#fff;border-radius:20px;padding:18px;box-shadow:0 4px 16px rgba(0,0,0,.07);border:2px solid #e0e7ff;margin-bottom:12px}
+.set-card h3{font-size:.95rem;font-weight:900;margin-bottom:14px;color:#0f172a}
+.opt-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.opt{padding:12px;border-radius:12px;border:2px solid #e2e8f0;background:#fff;font-size:.85rem;font-weight:800;color:#334155;text-align:center;transition:.15s}
+.opt.on{background:#2563eb;color:#fff;border-color:#2563eb}
+.opt:hover:not(.on){border-color:#3b82f6;color:#2563eb}
+.tgl-row{display:flex;align-items:center;justify-content:space-between;background:#f8fafc;border-radius:12px;padding:13px 15px}
+.tgl-lbl{font-size:.9rem;font-weight:800}
+.tgl-sub{font-size:.72rem;color:#94a3b8;margin-top:1px}
+.tgl{padding:7px 16px;border-radius:20px;border:none;font-size:.85rem;font-weight:800;transition:.2s}
+.tgl.on{background:#16a34a;color:#fff}
+.tgl.off{background:#e2e8f0;color:#475569}
+
+/* ── Admin Login ── */
+.admin-login-wrap{min-height:100vh;background:linear-gradient(135deg,#0f172a,#1e3a8a);display:flex;align-items:center;justify-content:center;padding:20px}
+.admin-login-card{background:#fff;border-radius:28px;padding:36px 30px;width:100%;max-width:400px;text-align:center;box-shadow:0 24px 80px rgba(0,0,0,.35)}
+.al-icon{font-size:3.5rem;margin-bottom:14px}
+.al-title{font-size:1.7rem;font-weight:900;margin-bottom:4px}
+.al-sub{font-size:.88rem;color:#94a3b8;margin-bottom:24px}
+.al-error{background:#fef2f2;border:2px solid #fca5a5;color:#dc2626;border-radius:12px;padding:11px 14px;font-size:.88rem;font-weight:700;margin-bottom:16px;text-align:left}
+.al-field{margin-bottom:14px;text-align:left}
+.al-field label{display:block;font-size:.82rem;font-weight:800;color:#334155;margin-bottom:5px}
+.al-field input{width:100%;border:2px solid #e2e8f0;border-radius:14px;padding:13px 16px;font-size:1rem;font-family:'Nunito',sans-serif;outline:none;transition:.2s}
+.al-field input:focus{border-color:#3b82f6}
+.al-btn{width:100%;background:linear-gradient(135deg,#1e3a8a,#2563eb);color:#fff;border:none;border-radius:16px;padding:15px;font-size:1rem;font-weight:900;margin-top:6px;transition:.2s}
+.al-btn:hover{opacity:.9}
+.al-hint{font-size:.78rem;color:#94a3b8;margin-top:14px}
+.al-back{background:none;border:none;color:#94a3b8;font-size:.85rem;font-weight:700;margin-top:10px;cursor:pointer}
+.al-back:hover{color:#475569}
+
+/* ── Admin Dashboard ── */
+.admin-wrap{display:flex;min-height:100vh}
+.admin-side{width:220px;background:#1e293b;display:flex;flex-direction:column;flex-shrink:0;position:fixed;top:0;left:0;height:100vh;z-index:100}
+.adm-side-hdr{padding:22px 18px 16px;border-bottom:1px solid #334155}
+.adm-side-hdr h2{color:#fff;font-size:1.1rem;font-weight:900}
+.adm-side-hdr p{color:#64748b;font-size:.75rem;margin-top:2px}
+.adm-nav{flex:1;padding:10px}
+.adm-nav-btn{display:flex;align-items:center;gap:9px;width:100%;padding:10px 13px;border:none;background:transparent;color:#94a3b8;font-size:.85rem;font-weight:700;border-radius:10px;text-align:left;transition:.15s;margin-bottom:3px;cursor:pointer}
+.adm-nav-btn:hover{background:#334155;color:#fff}
+.adm-nav-btn.on{background:#2563eb;color:#fff}
+.adm-foot{padding:14px;border-top:1px solid #334155}
+.adm-foot button{color:#94a3b8;background:none;border:none;font-size:.82rem;font-weight:700;cursor:pointer;width:100%;text-align:left;padding:6px 0;transition:.15s}
+.adm-foot button:hover{color:#fff}
+.admin-main{flex:1;margin-left:220px;padding:28px;background:#f0f4ff;min-height:100vh}
+.adm-title{font-size:1.6rem;font-weight:900;margin-bottom:4px}
+.adm-sub{color:#64748b;font-size:.85rem;margin-bottom:22px}
+.stat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:22px}
+.stat-c{background:#fff;border-radius:18px;padding:18px;box-shadow:0 4px 16px rgba(0,0,0,.08);border:1.5px solid #e0e7ff}
+.stat-icon{font-size:1.5rem;margin-bottom:6px}
+.stat-num{font-size:1.9rem;font-weight:900;color:#1e3a8a}
+.stat-lbl{font-size:.75rem;font-weight:700;color:#94a3b8;margin-top:1px}
+.adm-table-wrap{background:#fff;border-radius:18px;box-shadow:0 4px 16px rgba(0,0,0,.08);overflow:hidden;border:1.5px solid #e0e7ff}
+.adm-t-hdr{padding:14px 18px;border-bottom:1px solid #f1f5f9;display:flex;align-items:center;justify-content:space-between}
+.adm-t-hdr h3{font-size:.95rem;font-weight:900}
+.adm-search{width:100%;border:2px solid #e2e8f0;border-radius:10px;padding:10px 14px;font-size:.88rem;font-family:'Nunito',sans-serif;outline:none;margin-bottom:12px}
+.adm-search:focus{border-color:#3b82f6}
+table{width:100%;border-collapse:collapse}
+thead th{background:#f8fafc;padding:11px 14px;text-align:left;font-size:.72rem;font-weight:800;color:#94a3b8;text-transform:uppercase;letter-spacing:.5px}
+tbody td{padding:11px 14px;font-size:.85rem;border-bottom:1px solid #f1f5f9;color:#334155}
+tbody tr:hover{background:#f8fafc}
+tbody tr:last-child td{border-bottom:none}
+
+/* Plan form */
+.plan-card{background:#fff;border-radius:20px;padding:18px;box-shadow:0 4px 16px rgba(30,58,138,.1);border:2px solid #e0e7ff}
+.plan-card select{width:100%;border:2px solid #e2e8f0;border-radius:12px;padding:11px 14px;font-size:.95rem;font-family:'Nunito',sans-serif;outline:none;background:#fff;margin-bottom:10px;cursor:pointer}
+.plan-card select:focus{border-color:#3b82f6}
+.plan-btn{width:100%;background:linear-gradient(135deg,#1e3a8a,#2563eb);color:#fff;border:none;border-radius:14px;padding:13px;font-size:.95rem;font-weight:900}
+.plan-btn:hover{opacity:.9}
+
+/* Help */
+.help-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.help-card{background:#fff;border:2px solid #e0e7ff;border-radius:16px;padding:14px 8px;text-align:center;text-decoration:none;color:#334155;transition:.15s}
+.help-card:hover{border-color:#2563eb;background:#eff6ff}
+.hc-em{font-size:1.8rem;margin-bottom:6px}
+.hc-lbl{font-size:.78rem;font-weight:800}
+.hc-num{font-size:.72rem;color:#94a3b8;margin-top:2px}
+
+@media(max-width:600px){.admin-side{display:none}.admin-main{margin-left:0;padding:14px}}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script>
+// ==============================================================
+//  RouteX – Complete standalone app (zero server required)
+// ==============================================================
+
+// ── FULL 45-ENTRY SECE TIMETABLE ──────────────────────────────
+const TT = [
+  // Towards Vadasithur (23 buses)
+  {id:'t1', n:'33D',   src:'Kinathukadavu',    dst:'Jakkarpalayam',    t:'06:00',td:'06:00 AM',dir:'V',type:'PUB'},
+  {id:'t2', n:'4B',    src:'Pollachi',         dst:'Mettuvavi',        t:'07:40',td:'07:40 AM',dir:'V',type:'PUB'},
+  {id:'t3', n:'19/28', src:'Pollachi',         dst:'Vadasithur',       t:'08:05',td:'08:05 AM',dir:'V',type:'PUB'},
+  {id:'t4', n:'S2',    src:'Kinathukadavu',    dst:'Jakkarpalayam',    t:'08:30',td:'08:30 AM',dir:'V',type:'PUB'},
+  {id:'t5', n:'19/28', src:'Kinathukadavu',    dst:'Kuranallipalayam', t:'08:50',td:'08:50 AM',dir:'V',type:'PUB'},
+  {id:'t6', n:'S2',    src:'Kinathukadavu',    dst:'Senjerimalai',     t:'10:05',td:'10:05 AM',dir:'V',type:'PUB'},
+  {id:'t7', n:'4B',    src:'Pollachi',         dst:'Mettuvavi',        t:'10:25',td:'10:25 AM',dir:'V',type:'PUB'},
+  {id:'t8', n:'33D',   src:'Ukkadam',          dst:'Kattampatti',      t:'10:55',td:'10:55 AM',dir:'V',type:'PUB'},
+  {id:'t9', n:'46',    src:'Pollachi',         dst:'Kuranallipalayam', t:'11:30',td:'11:30 AM',dir:'V',type:'PUB'},
+  {id:'t10',n:'S2',    src:'Kinathukadavu',    dst:'Senjerimalai',     t:'12:05',td:'12:05 PM',dir:'V',type:'PUB'},
+  {id:'t11',n:'4B',    src:'Kinathukadavu',    dst:'Mettuvavi',        t:'13:00',td:'01:00 PM',dir:'V',type:'PUB'},
+  {id:'t12',n:'S2',    src:'Kinathukadavu',    dst:'Jakkarpalayam',    t:'13:35',td:'01:35 PM',dir:'V',type:'PUB'},
+  {id:'t13',n:'S2',    src:'Kinathukadavu',    dst:'Sultanpet',        t:'15:40',td:'03:40 PM',dir:'V',type:'PUB'},
+  {id:'t14',n:'19/28', src:'Pollachi',         dst:'Mandrampalayam',   t:'15:45',td:'03:45 PM',dir:'V',type:'PUB'},
+  {id:'t15',n:'46',    src:'Pollachi',         dst:'Kuranallipalayam', t:'16:30',td:'04:30 PM',dir:'V',type:'PUB'},
+  {id:'t16',n:'33D',   src:'Ukkadam',          dst:'Jakkarpalayam',    t:'17:00',td:'05:00 PM',dir:'V',type:'PUB'},
+  {id:'t17',n:'4B',    src:'Pollachi',         dst:'Mettuvavi',        t:'17:00',td:'05:00 PM',dir:'V',type:'PUB'},
+  {id:'t18',n:'S2',    src:'Kinathukadavu',    dst:'Senjerimalai',     t:'18:10',td:'06:10 PM',dir:'V',type:'PUB'},
+  {id:'t19',n:'4B',    src:'Pollachi',         dst:'Mettuvavi',        t:'19:40',td:'07:40 PM',dir:'V',type:'PUB'},
+  {id:'t20',n:'Balaji',src:'Gandhipuram',      dst:'Negamam',          t:'19:45',td:'07:45 PM',dir:'V',type:'PRV'},
+  {id:'t21',n:'S2',    src:'Kinathukadavu',    dst:'Kattampatti',      t:'20:20',td:'08:20 PM',dir:'V',type:'PUB'},
+  {id:'t22',n:'33D',   src:'Ukkadam',          dst:'Jakkarpalayam',    t:'20:55',td:'08:55 PM',dir:'V',type:'PUB'},
+  {id:'t23',n:'46',    src:'Pollachi',         dst:'Kuranallipalayam', t:'22:20',td:'10:20 PM',dir:'V',type:'PUB'},
+  // Towards Kinathukadavu (22 buses)
+  {id:'t24',n:'46',    src:'Kuranallipalayam', dst:'Pollachi',         t:'06:10',td:'06:10 AM',dir:'K',type:'PUB'},
+  {id:'t25',n:'33D',   src:'Jakkarpalayam',    dst:'Gandhipuram',      t:'07:10',td:'07:10 AM',dir:'K',type:'PUB'},
+  {id:'t26',n:'Balaji',src:'Negamam',          dst:'Gandhipuram',      t:'07:30',td:'07:30 AM',dir:'K',type:'PRV'},
+  {id:'t27',n:'S2',    src:'Sultanpet',        dst:'Kinathukadavu',    t:'07:45',td:'07:45 AM',dir:'K',type:'PUB'},
+  {id:'t28',n:'19/28', src:'Vadasithur',       dst:'Kinathukadavu',    t:'08:20',td:'08:20 AM',dir:'K',type:'PUB'},
+  {id:'t29',n:'4B',    src:'Mettuvavi',        dst:'Pollachi',         t:'08:35',td:'08:35 AM',dir:'K',type:'PUB'},
+  {id:'t30',n:'19/28', src:'Kuranallipalayam', dst:'Kinathukadavu',    t:'09:15',td:'09:15 AM',dir:'K',type:'PUB'},
+  {id:'t31',n:'S2',    src:'Jakkarpalayam',    dst:'Kinathukadavu',    t:'09:35',td:'09:35 AM',dir:'K',type:'PUB'},
+  {id:'t32',n:'4B',    src:'Mettuvavi',        dst:'Kinathukadavu',    t:'11:10',td:'11:10 AM',dir:'K',type:'PUB'},
+  {id:'t33',n:'S2',    src:'Senjerimalai',     dst:'Kinathukadavu',    t:'11:30',td:'11:30 AM',dir:'K',type:'PUB'},
+  {id:'t34',n:'46',    src:'Vadasithur',       dst:'Pollachi',         t:'11:50',td:'11:50 AM',dir:'K',type:'PUB'},
+  {id:'t35',n:'33D',   src:'Kattampatti',      dst:'Pollachi',         t:'12:00',td:'12:00 PM',dir:'K',type:'PUB'},
+  {id:'t36',n:'S2',    src:'Senjerimalai',     dst:'Kinathukadavu',    t:'13:10',td:'01:10 PM',dir:'K',type:'PUB'},
+  {id:'t37',n:'4B',    src:'Mettuvavi',        dst:'Pollachi',         t:'13:40',td:'01:40 PM',dir:'K',type:'PUB'},
+  {id:'t38',n:'S2',    src:'Jakkarpalayam',    dst:'Kinathukadavu',    t:'15:00',td:'03:00 PM',dir:'K',type:'PUB'},
+  {id:'t39',n:'19/28', src:'Mandrampalayam',   dst:'Kinathukadavu',    t:'16:35',td:'04:35 PM',dir:'K',type:'PUB'},
+  {id:'t40',n:'46',    src:'Vadasithur',       dst:'Pollachi',         t:'17:00',td:'05:00 PM',dir:'K',type:'PUB'},
+  {id:'t41',n:'S2',    src:'Sultanpet',        dst:'Kinathukadavu',    t:'17:45',td:'05:45 PM',dir:'K',type:'PUB'},
+  {id:'t42',n:'4B',    src:'Mettuvavi',        dst:'Pollachi',         t:'17:45',td:'05:45 PM',dir:'K',type:'PUB'},
+  {id:'t43',n:'33D',   src:'Jakkarpalayam',    dst:'Gandhipuram',      t:'18:10',td:'06:10 PM',dir:'K',type:'PUB'},
+  {id:'t44',n:'S2',    src:'Senjerimalai',     dst:'Kinathukadavu',    t:'19:50',td:'07:50 PM',dir:'K',type:'PUB'},
+  {id:'t45',n:'4B',    src:'Mettuvavi',        dst:'Pollachi',         t:'20:30',td:'08:30 PM',dir:'K',type:'PUB'},
+];
+
+const STOPS = ['Pollachi','Kinathukadavu','Vadasithur','Jakkarpalayam','Kuranallipalayam',
+  'Mettuvavi','Senjerimalai','Sultanpet','Gandhipuram','Ukkadam','Kattampatti','Mandrampalayam','Negamam'];
+
+const TA_MAP = {'பொள்ளாச்சி':'pollachi','கிணத்துக்கடவு':'kinathukadavu','வடசித்தூர்':'vadasithur',
+  'ஜக்கர்பாளையம்':'jakkarpalayam','மெட்டுவாவி':'mettuvavi','குரணல்லிப்பாளையம்':'kuranallipalayam',
+  'செஞ்சேரிமலை':'senjerimalai','சுல்தான்பேட்டை':'sultanpet','காந்திபுரம்':'gandhipuram',
+  'உக்கடம்':'ukkadam','கட்டம்பட்டி':'kattampatti','மந்தரம்பாளையம்':'mandrampalayam','நேர்காமம்':'negamam'};
+
+const STOP_TA_REVERSE = {
+  'Pollachi':'பொள்ளாச்சி','Kinathukadavu':'கிணத்துக்கடவு','Vadasithur':'வடசித்தூர்',
+  'Jakkarpalayam':'ஜக்கர்பாளையம்','Mettuvavi':'மெட்டுவாவி','Kuranallipalayam':'குரணல்லிப்பாளையம்',
+  'Senjerimalai':'செஞ்சேரிமலை','Sultanpet':'சுல்தான்பேட்டை','Gandhipuram':'காந்திபுரம்',
+  'Ukkadam':'உக்கடம்','Kattampatti':'கட்டம்பட்டி','Mandrampalayam':'மந்தரம்பாளையம்','Negamam':'நேர்காமம்','SECE':'SECE'
+};
+function tStop(name){
+  if(S.lang!=='ta'||!name) return name;
+  return STOP_TA_REVERSE[name.trim()]||name;
+}
+function tDir(dir){
+  if(S.lang!=='ta'||!dir) return dir;
+  if(dir==='V') return 'வடசித்தூர் நோக்கி';
+  if(dir==='K') return 'கிணத்துக்கடவு நோக்கி';
+  return dir;
+}
+
+const BUS_COLORS = {'33D':'#f97316','4B':'#2563eb','19/28':'#16a34a','S2':'#7c3aed','46':'#dc2626','Balaji':'#d97706'};
+
+// ── State ─────────────────────────────────────────────────────
+let S = {
+  pg:'home',    // home|search|buses|favs|settings|admin
+  lang:'en',
+  textScale: 1.1,
+  elderMode: true,
+  voiceOn: true,
+  highContrast: false,
+  searchQ: '',
+  results: [],
+  typeFilter: 'ALL',  // ALL|PUB|PRV
+  dirFilter: 'ALL',   // ALL|V|K
+  expanded: {},
+  favs: [],
+  recent: [],
+  adminIn: false,
+  adminPg: 'dashboard',
+  adminSearch: '',
+  voiceOpen: false,
+  isListening: false,
+  transcript: '',
+};
+
+// Load saved prefs
+try {
+  const sv = JSON.parse(localStorage.getItem('rx')||'{}');
+  ['lang','textScale','elderMode','voiceOn','highContrast','favs','recent'].forEach(k=>{
+    if(sv[k]!==undefined) S[k]=sv[k];
+  });
+} catch(_){}
+
+function save(){ localStorage.setItem('rx',JSON.stringify({lang:S.lang,textScale:S.textScale,elderMode:S.elderMode,voiceOn:S.voiceOn,highContrast:S.highContrast,favs:S.favs,recent:S.recent})); }
+
+// ── Labels ────────────────────────────────────────────────────
+const L = {
+  en:{
+    whereGo:'Where do you want to go?', sece:'SECE Bus Stop',
+    speakBtn:'🎤 Tap to Speak', search:'Search', searchPH:'Type a place or bus number...',
+    popular:'Popular Destinations', favs:'My Saved Destinations', next:'Next Buses from SECE',
+    nextBus:'⭐ NEXT BUS', noMore:'No more buses for today.', firstTmr:'First bus tomorrow: 06:00 AM',
+    home:'Home', buses:'Buses', saved:'Saved', settings:'Settings',
+    all:'All', pub:'Public', prv:'Private',allDir:'All Dir',toV:'→ Vadasithur',toK:'← Kinathukadavu',
+    from:'From', to:'To', via:'Via', days:'Days', hear:'🔊 Hear', save:'🤍 Save', saved2:'❤️ Saved', more:'More ▾', less:'Less ▴',
+    pub2:'🏛️ Public', prv2:'🏢 Private', sch:'📅 Scheduled',
+    noResults:'No buses found. Try a different place.', tryAnother:'Try Another',
+    elderMode:'Elder Mode', textSize:'Text Size', lang:'Language', voice:'Voice Output', contrast:'High Contrast',
+    on:'ON', off:'OFF', sm:'Small', md:'Medium', lg:'Large', xl:'Extra Large',
+    whatBus:'🗺️ What bus should I take?', findBus:'🔍 Find Bus',
+    emergency:'Police', ambulance:'Ambulance', women:'Women Help',
+    note:'⏱ Scheduled timetable only. Not real-time.',
+    listening:'🔴 Listening… Speak now!', micTap:'Tap mic and speak your destination',
+    youSaid:'✅ Got it!', searching:'Searching…',
+    adminDash:'Admin Dashboard', adminStaff:'Staff access only',
+    user:'Username', pass:'Password', login:'Login →', loginHint:'Default: admin / admin123',
+    badCreds:'Wrong credentials. Use admin / admin123',
+    logout:'🚪 Logout', backApp:'← Back to App',
+    dash:'📊 Dashboard', ttbl:'🕐 Timetables', busL:'🚌 Buses', stopsL:'🚏 Stops',
+    totalE:'Timetable Entries', busNums:'Bus Numbers', stopsC:'Stops Served',
+    pubBuses:'Public Entries', prvBuses:'Private Entries', toVas:'→ Vadasithur', toKin:'← Kinathukadavu',
+  },
+  ta:{
+    whereGo:'நீங்கள் எங்கு செல்ல விரும்புகிறீர்கள்?', sece:'SECE பேருந்து நிறுத்தம்',
+    speakBtn:'🎤 பேசுங்கள்', search:'தேடல்', searchPH:'இடம் அல்லது பேருந்து எண்...',
+    popular:'பிரபலமான இடங்கள்', favs:'சேமித்த இடங்கள்', next:'SECE இல் அடுத்த பேருந்து',
+    nextBus:'⭐ அடுத்த பேருந்து', noMore:'இன்று இனி பேருந்துகள் இல்லை.', firstTmr:'நாளை: 06:00 காலை',
+    home:'முகப்பு', buses:'பேருந்துகள்', saved:'சேமிப்பு', settings:'அமைப்புகள்',
+    all:'அனைத்தும்', pub:'அரசு', prv:'தனியார்',allDir:'அனைத்தும்',toV:'→ வடசித்தூர்',toK:'← கிணத்துக்கடவு',
+    from:'எங்கிருந்து', to:'எங்கு', via:'வழியாக', days:'நாட்கள்', hear:'🔊 கேளுங்கள்', save:'🤍 சேமி', saved2:'❤️ சேமிக்கப்பட்டது', more:'மேலும் ▾', less:'குறைவு ▴',
+    pub2:'🏛️ அரசு', prv2:'🏢 தனியார்', sch:'📅 அட்டவணை',
+    noResults:'பேருந்து கிடைக்கவில்லை.', tryAnother:'மீண்டும் முயற்சி',
+    elderMode:'மூத்தோர் முறை', textSize:'எழுத்து அளவு', lang:'மொழி', voice:'குரல்', contrast:'அதிக வேறுபாடு',
+    on:'இயக்கு', off:'நிறுத்து', sm:'சிறிய', md:'நடுத்தர', lg:'பெரிய', xl:'மிகப் பெரிய',
+    whatBus:'🗺️ நான் எந்த பேருந்தில் செல்வது?', findBus:'🔍 பேருந்து கண்டறி',
+    emergency:'காவல்துறை', ambulance:'ஆம்புலன்ஸ்', women:'பெண்கள் உதவி',
+    note:'⏱ அட்டவணை தரவு மட்டும். நேரடி தகவல் அல்ல.',
+    listening:'🔴 கேட்கிறது… பேசுங்கள்!', micTap:'மைக்கை தட்டி செல்லுமிடம் சொல்லுங்கள்',
+    youSaid:'✅ கிடைத்தது!', searching:'தேடுகிறது…',
+    adminDash:'நிர்வாகி', adminStaff:'ஊழியர் அணுகல் மட்டும்',
+    user:'பயனர்பெயர்', pass:'கடவுச்சொல்', login:'உள்நுழைக →', loginHint:'admin / admin123',
+    badCreds:'தவறான நற்சான்றிதழ். admin / admin123 பயன்படுத்தவும்',
+    logout:'🚪 வெளியேறு', backApp:'← பயன்பாட்டிற்கு திரும்பு',
+    dash:'📊 டாஷ்போர்டு', ttbl:'🕐 அட்டவணை', busL:'🚌 பேருந்துகள்', stopsL:'🚏 நிறுத்தங்கள்',
+    totalE:'மொத்த பதிவுகள்', busNums:'பேருந்து எண்கள்', stopsC:'நிறுத்தங்கள்',
+    pubBuses:'அரசு பதிவுகள்', prvBuses:'தனியார் பதிவுகள்', toVas:'→ வடசித்தூர்', toKin:'← கிணத்துக்கடவு',
+  }
+};
+const t = k => (L[S.lang]||L.en)[k] || L.en[k] || k;
+
+// ── Helpers ────────────────────────────────────────────────────
+const toMin = s => { const [h,m]=s.split(':').map(Number); return h*60+m; };
+const nowMin = () => { const n=new Date(); return n.getHours()*60+n.getMinutes(); };
+const KNOWN_DESTS = ['pollachi','kinathukadavu','vadasithur','jakkarpalayam','mettuvavi','kuranallipalayam','senjerimalai','sultanpet','gandhipuram','ukkadam','kattampatti','mandrampalayam','negamam','பொள்ளாச்சி','கிணத்துக்கடவு','வடசித்தூர்','ஜக்கர்பாளையம்','மெட்டுவாவி','குரணல்லிப்பாளையம்','செஞ்சேரிமலை','சுல்தான்பேட்டை','காந்திபுரம்','உக்கடம்','கட்டம்பட்டி','மந்தரம்பாளையம்','நேர்காமம்'];
+const norm = s => s.toLowerCase().trim();
+const cleanQ = q => {
+  if(!q) return '';
+  const c=q.toLowerCase().trim().replace(/[.,?!]/g,'');
+  for(const k of KNOWN_DESTS) if(c.includes(k.toLowerCase())) return k;
+  return c.replace(/^(?:i\s+)?(?:want\s+to\s+go\s+to|want\s+to\s+go|going\s+to|take\s+me\s+to|bus\s+to|buses\s+to|go\s+to|to)\s+/g,'')
+          .replace(/\s+(?:poganum|pogenum|poga\s+vendum|poga|vendum|bus|buses|stop)$/g,'').trim() || q;
+};
+const resolve = q => { const c=cleanQ(q); return TA_MAP[c] || norm(c); };
+const matches = (b,q) => {
+  if(!q||!q.trim()) return true;
+  const raw=norm(q);
+  const r=resolve(q);
+  const dst=norm(b.dst), src=norm(b.src), n=norm(b.n);
+  if(dst.includes(r)||r.includes(dst)) return true;
+  if(src.includes(r)||r.includes(src)) return true;
+  if(n.includes(r)||r.includes(n)) return true;
+  if(dst.includes(raw)||raw.includes(dst)) return true;
+  if(src.includes(raw)||raw.includes(src)) return true;
+  const toks=raw.split(/\s+/);
+  for(const t of toks){
+    if(t.length>=3){
+      const tr=TA_MAP[t]||t;
+      if(dst.includes(tr)||src.includes(tr)||n.includes(tr)) return true;
+    }
+  }
+  return false;
+};
+const busCol = n => BUS_COLORS[n]||'#6366f1';
+
+function getNext(count=4){
+  const now=nowMin();
+  return TT
+    .map(b=>({...b,mins:toMin(b.t)-now}))
+    .filter(b=>b.mins>0)
+    .sort((a,b)=>a.mins-b.mins)
+    .slice(0,count);
+}
+function doSearch(q){
+  q=(q||'').trim();
+  S.searchQ=q;
+  S.results = q ? TT.filter(b=>matches(b,q)) : [...TT];
+  S.results.sort((a,b)=>toMin(a.t)-toMin(b.t));
+  if(q && !S.recent.includes(q)){ S.recent=[q,...S.recent].slice(0,8); save(); }
+  S.pg='search'; S.typeFilter='ALL'; S.dirFilter='ALL';
+  render();
+}
+function toggleFav(dst){ S.favs=S.favs.includes(dst)?S.favs.filter(f=>f!==dst):[dst,...S.favs].slice(0,12); save(); render(); }
+function toggleExp(id){ S.expanded[id]=!S.expanded[id]; render(); }
+
+// ── Voice ──────────────────────────────────────────────────────
+let REC=null;
+function initRec(){
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!SR) return null;
+  const r=new SR();
+  r.continuous=false; r.interimResults=true; r.maxAlternatives=3;
+  r.lang=S.lang==='ta'?'ta-IN':'en-IN';
+  r.onresult=e=>{
+    let out='';
+    for(let i=0;i<e.results.length;i++) out+=e.results[i][0].transcript;
+    S.transcript=out.trim();
+    render();
+    if(e.results[0]&&e.results[0].isFinal){
+      const q=S.transcript;
+      S.isListening=false; S.voiceOpen=false; S.transcript='';
+      render();
+      doSearch(q);
+    }
+  };
+  r.onend=()=>{
+    if(S.transcript && S.voiceOpen){
+      const q=S.transcript;
+      S.isListening=false; S.voiceOpen=false; S.transcript='';
+      render();
+      doSearch(q);
+    } else {
+      S.isListening=false; render();
+    }
+  };
+  r.onerror=e=>{
+    console.warn('Speech error:', e.error);
+    S.isListening=false;
+    if(e.error==='not-allowed'){
+      alert('Microphone access blocked. Please enable microphone permissions in your browser address bar.');
+    }
+    render();
+  };
+  return r;
+}
+function openVoice(){
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!SR){ alert('Voice input is not supported in this browser.\nPlease use Chrome or Edge.\n\nYou can type in the search box instead.'); return; }
+  if(window.location.protocol==='file:'){
+    alert('Note: Voice recognition works best over http://localhost!\nRunning directly via file:// link may block microphone access in Chrome/Edge.');
+  }
+  S.voiceOpen=true; S.transcript=''; S.isListening=false;
+  render();
+  setTimeout(()=>startMic(),350);
+}
+async function startMic(){
+  if(navigator.mediaDevices && navigator.mediaDevices.getUserMedia){
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      stream.getTracks().forEach(t => t.stop());
+    } catch(err) {
+      alert('Microphone permission denied. Please allow microphone access to use voice search.');
+      S.isListening=false; render(); return;
+    }
+  }
+  REC=initRec();
+  if(!REC) return;
+  S.transcript=''; S.isListening=true;
+  render();
+  try{ REC.start(); } catch(e){ S.isListening=false; render(); }
+}
+function stopMic(){ if(REC){try{REC.stop();}catch(_){}} S.isListening=false; render(); }
+function speak(text){
+  if(!S.voiceOn||!window.speechSynthesis) return;
+  window.speechSynthesis.cancel();
+  const u=new SpeechSynthesisUtterance(text);
+  u.lang=S.lang==='ta'?'ta-IN':'en-IN'; u.rate=0.85;
+  window.speechSynthesis.speak(u);
+}
+function hearBus(id){
+  const b=TT.find(x=>x.id===id); if(!b) return;
+  const dir=tDir(b.dir);
+  const srcN=tStop(b.src); const dstN=tStop(b.dst);
+  const txt=S.lang==='ta'
+    ?`பேருந்து ${b.n}. ${b.td} மணிக்கு. ${srcN} இலிருந்து SECE வழியாக ${dstN}. ${dir}.`
+    :`Bus ${b.n}. Departs at ${b.td}. From ${b.src} via SECE to ${b.dst}. ${dir}.`;
+  speak(txt);
+}
+
+// ── Card render ────────────────────────────────────────────────
+function cardHTML(b, isFirst){
+  const now=nowMin(); const mins=toMin(b.t)-now;
+  const isFav=S.favs.includes(b.dst);
+  const isExp=!!S.expanded[b.id];
+  const col=busCol(b.n);
+  const dirLabel=tDir(b.dir);
+  const srcDisplay=tStop(b.src);
+  const dstDisplay=tStop(b.dst);
+  return `
+<div class="card ${isFirst?'is-next':''}" id="card-${b.id}">
+  ${isFirst?`<div class="card-next-banner">⭐ ${t('nextBus')}</div>`:''}
+  <div class="card-body">
+    <div class="card-top">
+      <div class="bus-num-badge" style="color:${col};border-color:${col}22;background:${col}10;">
+        🚌 ${b.n}
+      </div>
+      <div class="time-col">
+        <div class="time-big">${b.td}</div>
+        ${mins<=0?`<div class="time-now">🚀 NOW</div>`:mins<=20?`<div class="time-soon">⚡ ${mins} min</div>`:`<div class="time-sub">${mins<60?mins+' min':Math.floor(mins/60)+'h '+(mins%60)+'m'} away</div>`}
+      </div>
+    </div>
+    <div class="route-row">
+      <div class="route-stop"><div class="rs-lbl">${t('from')}</div><div class="rs-name">${srcDisplay}</div></div>
+      <span class="route-arr">→</span>
+      <div class="route-via">SECE</div>
+      <span class="route-arr">→</span>
+      <div class="route-stop"><div class="rs-lbl">${t('to')}</div><div class="rs-name">${dstDisplay}</div></div>
+    </div>
+    ${(()=>{
+      const seats = b.seats || 18; const pct = Math.round(((40 - seats) / 40) * 100);
+      const st = seats > 15 ? 'SEATS_AVAILABLE' : seats > 5 ? 'STANDING_ONLY' : 'HEAVY_CROWD';
+      if(st === 'SEATS_AVAILABLE'){
+        return `<div style="background:#e6f4ea;border:1px solid #ceead6;color:#137333;padding:8px 12px;border-radius:12px;margin:8px 0;font-weight:bold;font-size:13px;">🪑 Seats Available (${seats} seats left)<div style="background:#ceead6;height:6px;border-radius:6px;margin-top:4px;overflow:hidden;"><div style="background:#34a853;height:100%;width:${pct}%;"></div></div></div>`;
+      } else if(st === 'STANDING_ONLY'){
+        return `<div style="background:#fef7e0;border:1px solid #feefc3;color:#b06000;padding:8px 12px;border-radius:12px;margin:8px 0;font-weight:bold;font-size:13px;">👥 Standing Available (${seats} seats left)<div style="background:#feefc3;height:6px;border-radius:6px;margin-top:4px;overflow:hidden;"><div style="background:#fbbc04;height:100%;width:${pct}%;"></div></div></div>`;
+      } else {
+        return `<div style="background:#fce8e6;border:1px solid #fad2cf;color:#c5221f;padding:8px 12px;border-radius:12px;margin:8px 0;font-weight:bold;font-size:13px;">🔴 Heavy Crowd (${seats} seats left)<div style="background:#fad2cf;height:6px;border-radius:6px;margin-top:4px;overflow:hidden;"><div style="background:#ea4335;height:100%;width:${pct}%;"></div></div></div>`;
+      }
+    })()}
+    <div class="badges">
+      <span class="badge ${b.type==='PUB'?'b-pub':'b-prv'}">${b.type==='PUB'?t('pub2'):t('prv2')}</span>
+      <span class="badge b-sch">${t('sch')}</span>
+      <span class="badge b-dir">🧭 ${dirLabel}</span>
+    </div>
+    <div class="card-actions">
+      <button class="ca-btn ca-hear" onclick="hearBus('${b.id}')">${t('hear')}</button>
+      <button class="ca-btn ca-fav ${isFav?'saved':''}" onclick="toggleFav('${b.dst}')">${isFav?t('saved2'):t('save')}</button>
+      <button class="ca-btn ca-more" onclick="toggleExp('${b.id}')">${isExp?t('less'):t('more')}</button>
+    </div>
+    ${isExp?`
+    <div class="expanded">
+      <div class="exp-box"><div class="exp-k">${t('from')}</div><div class="exp-v">${srcDisplay}</div></div>
+      <div class="exp-box"><div class="exp-k">${t('to')}</div><div class="exp-v">${dstDisplay}</div></div>
+      <div class="exp-box"><div class="exp-k">${t('via')}</div><div class="exp-v">SECE</div></div>
+      <div class="exp-box"><div class="exp-k">${t('days')}</div><div class="exp-v">Mon – Sun</div></div>
+      <div class="exp-note">${t('note')}</div>
+    </div>`:''}
+  </div>
+</div>`;
+}
+
+// ── Pages ──────────────────────────────────────────────────────
+function pgHome(){
+  const next=getNext(4);
+  const nextHTML=next.length
+    ?next.map((b,i)=>cardHTML(b,i===0)).join('')
+    :`<div class="empty"><div class="ei">🌙</div><h3>${t('noMore')}</h3><p>${t('firstTmr')}</p></div>`;
+  const favChips=S.favs.slice(0,6).map(f=>`<button class="chip fav" onclick="doSearch('${f}')">❤️ ${tStop(f)}</button>`).join('');
+  const popChips=STOPS.map(s=>`<button class="chip" onclick="doSearch('${s}')">${tStop(s)}</button>`).join('');
+
+  return `
+<div class="hero">
+  <div class="hero-tag">📍 SECE Bus Stop</div>
+  <h2>${t('whereGo')}</h2>
+  <p>${t('sece')}</p>
+  <button class="voice-big-btn" onclick="openVoice()">
+    <div class="mic-dot">🎤</div>
+    ${t('speakBtn')}
+  </button>
+</div>
+<div class="search-outer">
+  <div class="search-bar">
+    <span class="si">🔍</span>
+    <input id="hq" type="text" placeholder="${t('searchPH')}"
+      onkeydown="if(event.key==='Enter'){var v=this.value.trim();if(v)doSearch(v);}"
+      value="${S.searchQ||''}"/>
+    <button class="go" onclick="var v=document.getElementById('hq').value.trim();doSearch(v||'')">
+      ${t('search')}
+    </button>
+  </div>
+</div>
+<div class="page-wrap">
+  ${S.favs.length?`
+  <div class="sec">
+    <div class="sec-hdr"><h3>❤️ ${t('favs')}</h3></div>
+    <div class="chips">${favChips}</div>
+  </div>`:''}
+  <div class="sec">
+    <div class="sec-hdr"><h3>📍 ${t('popular')}</h3></div>
+    <div class="chips">${popChips}</div>
+  </div>
+  <div class="sec">
+    <div class="sec-hdr">
+      <h3>🕐 ${t('next')}</h3>
+      <button class="sec-link" onclick="render()">🔄 Refresh</button>
+    </div>
+    ${nextHTML}
+  </div>
+  <div class="sec" style="margin-bottom:16px;">
+    <div class="plan-card">
+      <h3 style="font-size:1rem;font-weight:900;margin-bottom:14px;">${t('whatBus')}</h3>
+      <select id="pfrom"><option value="">-- ${t('from')} --</option>${STOPS.map(s=>`<option value="${s}">${tStop(s)}</option>`).join('')}</select>
+      <select id="pto"><option value="">-- ${t('to')} --</option>${STOPS.map(s=>`<option value="${s}">${tStop(s)}</option>`).join('')}</select>
+      <button class="plan-btn" onclick="doPlan()">${t('findBus')}</button>
+      <div id="planRes" style="margin-top:12px;"></div>
+    </div>
+  </div>
+  <div class="sec" style="margin-bottom:20px;">
+    <div class="sec-hdr"><h3>🆘 Need Help?</h3></div>
+    <div class="help-grid">
+      <a href="tel:100" class="help-card"><div class="hc-em">🚓</div><div class="hc-lbl">${t('emergency')}</div><div class="hc-num">100</div></a>
+      <a href="tel:108" class="help-card"><div class="hc-em">🚑</div><div class="hc-lbl">${t('ambulance')}</div><div class="hc-num">108</div></a>
+      <a href="tel:181" class="help-card"><div class="hc-em">👩‍⚕️</div><div class="hc-lbl">${t('women')}</div><div class="hc-num">181</div></a>
+    </div>
+  </div>
+</div>`;
+}
+
+function doPlan(){
+  const fr=(document.getElementById('pfrom')||{}).value||'';
+  const to=(document.getElementById('pto')||{}).value||'';
+  if(!fr||!to){ alert('Please select both From and To stops.'); return; }
+  const res=TT.filter(b=>matches(b,fr)||matches(b,to)).sort((a,b)=>toMin(a.t)-toMin(b.t));
+  const el=document.getElementById('planRes');
+  if(!el) return;
+  if(!res.length){ el.innerHTML=`<div class="empty" style="padding:16px;"><div class="ei">🚌</div><p>No direct timetable between these stops via SECE.</p></div>`; return; }
+  el.innerHTML=`<p style="font-weight:800;color:#16a34a;margin-bottom:10px;">✅ ${res.length} bus(es) found</p>`+res.map(b=>cardHTML(b,false)).join('');
+}
+
+function pgSearch(){
+  let res=[...S.results];
+  if(S.typeFilter!=='ALL') res=res.filter(b=>b.type===S.typeFilter);
+  if(S.dirFilter!=='ALL')  res=res.filter(b=>b.dir===S.dirFilter);
+  const cards=res.length
+    ?res.map((b,i)=>cardHTML(b,i===0)).join('')
+    :`<div class="empty"><div class="ei">🔍</div><h3>${t('noResults')}</h3><button onclick="S.pg='home';render()" style="margin-top:12px;background:#2563eb;color:#fff;border:none;border-radius:12px;padding:10px 20px;font-weight:800;font-size:.9rem;cursor:pointer;">${t('tryAnother')}</button></div>`;
+  return `
+<div style="background:linear-gradient(135deg,#1e3a8a,#2563eb);padding:16px;padding-bottom:36px;">
+  <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px;">
+    <button onclick="S.pg='home';render()" style="background:rgba(255,255,255,.2);border:none;color:#fff;border-radius:10px;padding:8px 12px;font-weight:800;font-size:.85rem;cursor:pointer;">← Back</button>
+    <span style="color:#fff;font-size:1rem;font-weight:900;">
+      ${S.searchQ?`"${S.searchQ}"`:t('search')}
+    </span>
+  </div>
+  <div class="search-bar">
+    <span class="si">🔍</span>
+    <input id="sq" type="text" placeholder="${t('searchPH')}"
+      value="${S.searchQ}"
+      onkeydown="if(event.key==='Enter'){var v=this.value.trim();doSearch(v);}"/>
+    <button class="go" onclick="doSearch(document.getElementById('sq').value.trim())">${t('search')}</button>
+  </div>
+</div>
+<div style="padding:14px;margin-top:-18px;">
+  <div class="filters">
+    ${[['ALL',t('all')],['PUB','🏛️ '+t('pub')],['PRV','🏢 '+t('prv')]].map(([v,l])=>
+      `<button class="flt ${S.typeFilter===v?'on':''}" onclick="S.typeFilter='${v}';render()">${l}</button>`).join('')}
+    ${[['ALL',t('allDir')],['V',t('toV')],['K',t('toK')]].map(([v,l])=>
+      `<button class="flt ${S.dirFilter===v?'on':''}" onclick="S.dirFilter='${v}';render()">${l}</button>`).join('')}
+  </div>
+  <p style="font-size:.78rem;color:#94a3b8;margin-bottom:12px;font-weight:700;">${res.length} result(s) · ${t('note')}</p>
+  ${cards}
+</div>`;
+}
+
+function pgBuses(){
+  let res=[...TT].sort((a,b)=>toMin(a.t)-toMin(b.t));
+  if(S.typeFilter!=='ALL') res=res.filter(b=>b.type===S.typeFilter);
+  if(S.dirFilter!=='ALL')  res=res.filter(b=>b.dir===S.dirFilter);
+  return `
+<div style="background:linear-gradient(135deg,#1e3a8a,#2563eb);padding:18px;padding-bottom:38px;">
+  <h2 style="color:#fff;font-size:1.3rem;font-weight:900;">🚌 All SECE Buses</h2>
+  <p style="color:#bfdbfe;font-size:.85rem;margin-top:4px;">Complete Timetable (${TT.length} entries)</p>
+</div>
+<div style="padding:14px;margin-top:-18px;">
+  <div class="filters">
+    ${[['ALL',t('all')],['PUB','🏛️ '+t('pub')],['PRV','🏢 '+t('prv')]].map(([v,l])=>
+      `<button class="flt ${S.typeFilter===v?'on':''}" onclick="S.typeFilter='${v}';render()">${l}</button>`).join('')}
+    ${[['ALL','↕️ All'],['V',t('toV')],['K',t('toK')]].map(([v,l])=>
+      `<button class="flt ${S.dirFilter===v?'on':''}" onclick="S.dirFilter='${v}';render()">${l}</button>`).join('')}
+  </div>
+  <p style="font-size:.78rem;color:#94a3b8;margin-bottom:12px;font-weight:700;">${res.length} entries · ${t('note')}</p>
+  ${res.map(b=>cardHTML(b,false)).join('')}
+  ${!res.length?`<div class="empty"><div class="ei">🚌</div><h3>No buses match the filter</h3></div>`:''}
+</div>`;
+}
+
+function pgFavs(){
+  return `
+<div style="background:linear-gradient(135deg,#7f1d1d,#dc2626);padding:18px;padding-bottom:38px;">
+  <h2 style="color:#fff;font-size:1.3rem;font-weight:900;">❤️ ${t('favs')}</h2>
+</div>
+<div style="padding:14px;margin-top:-18px;">
+  ${!S.favs.length?`<div class="empty"><div class="ei">🤍</div><h3>No saved destinations yet</h3><p>Tap 🤍 Save on any bus card</p></div>`:`
+  <div class="chips" style="margin-bottom:16px;">${S.favs.map(f=>`<button class="chip fav" onclick="doSearch('${f}')">❤️ ${f}</button>`).join('')}</div>
+  <button onclick="S.favs=[];save();render()" style="background:#fef2f2;color:#dc2626;border:none;border-radius:10px;padding:9px 16px;font-size:.85rem;font-weight:800;cursor:pointer;">🗑️ Clear All</button>
+  `}
+  ${S.recent.length?`
+  <div style="margin-top:20px;">
+    <div class="sec-hdr">
+      <h3>🕐 Recent Searches</h3>
+      <button onclick="S.recent=[];save();render()" style="background:none;border:none;color:#dc2626;font-size:.82rem;font-weight:800;cursor:pointer;">Clear</button>
+    </div>
+    <div class="chips">${S.recent.map(r=>`<button class="chip" onclick="doSearch('${r}')">🕐 ${r}</button>`).join('')}</div>
+  </div>`:''}
+</div>`;
+}
+
+function pgSettings(){
+  const sizes=[[1,'sm'],[1.1,'md'],[1.25,'lg'],[1.45,'xl']];
+  return `
+<div style="background:linear-gradient(135deg,#1f2937,#374151);padding:18px;padding-bottom:38px;">
+  <h2 style="color:#fff;font-size:1.3rem;font-weight:900;">⚙️ ${t('settings')}</h2>
+</div>
+<div style="padding:14px;margin-top:-18px;">
+  <div class="set-card">
+    <h3>👴 ${t('elderMode')}</h3>
+    <div class="tgl-row">
+      <div><div class="tgl-lbl">Elder Mode</div><div class="tgl-sub">Large text, simple layout, big buttons</div></div>
+      <button class="tgl ${S.elderMode?'on':'off'}" onclick="S.elderMode=!S.elderMode;save();render()">
+        ${S.elderMode?t('on'):t('off')}
+      </button>
+    </div>
+  </div>
+  <div class="set-card">
+    <h3>📏 ${t('textSize')}</h3>
+    <div class="opt-grid">
+      ${sizes.map(([v,k])=>`<button class="opt ${S.textScale==v?'on':''}" onclick="S.textScale=${v};save();render()" style="font-size:${v*0.9}rem;">${t(k)}<br/><span style="font-size:1.2em;font-weight:900;">Aa</span></button>`).join('')}
+    </div>
+  </div>
+  <div class="set-card">
+    <h3>🌐 ${t('lang')}</h3>
+    <div class="opt-grid">
+      <button class="opt ${S.lang==='en'?'on':''}" onclick="S.lang='en';save();render()">🇬🇧 English</button>
+      <button class="opt ${S.lang==='ta'?'on':''}" onclick="S.lang='ta';save();render()">🇮🇳 தமிழ்</button>
+    </div>
+  </div>
+  <div class="set-card">
+    <h3>🔊 ${t('voice')}</h3>
+    <div class="tgl-row">
+      <div><div class="tgl-lbl">Voice Output</div><div class="tgl-sub">Reads bus info aloud</div></div>
+      <button class="tgl ${S.voiceOn?'on':'off'}" onclick="S.voiceOn=!S.voiceOn;save();render()">
+        ${S.voiceOn?t('on'):t('off')}
+      </button>
+    </div>
+  </div>
+  <button onclick="S.pg='admin';render()" style="width:100%;background:linear-gradient(135deg,#0f172a,#1e293b);color:#fff;border:none;border-radius:16px;padding:15px;font-size:1rem;font-weight:900;margin-bottom:12px;cursor:pointer;">
+    🔐 Admin Dashboard
+  </button>
+  <div style="background:#f8fafc;border-radius:14px;padding:12px;text-align:center;border:2px solid #e2e8f0;">
+    <p style="font-size:.8rem;color:#94a3b8;font-weight:700;">RouteX v1.0 · SECE Bus Stop, Kinathukadavu</p>
+    <p style="font-size:.75rem;color:#94a3b8;margin-top:3px;">⚠️ Timetable data only. Not real-time.</p>
+  </div>
+</div>`;
+}
+
+function pgAdmin(){
+  // ── Login screen ──
+  if(!S.adminIn){
+    return `
+<div class="admin-login-wrap">
+  <div class="admin-login-card">
+    <div class="al-icon">🔐</div>
+    <div class="al-title">RouteX Admin</div>
+    <div class="al-sub">${t('adminStaff')}</div>
+    <div id="al-err"></div>
+    <div class="al-field">
+      <label>${t('user')}</label>
+      <input id="au" type="text" placeholder="admin" autocomplete="username"/>
+    </div>
+    <div class="al-field">
+      <label>${t('pass')}</label>
+      <input id="ap" type="password" placeholder="••••••••" autocomplete="current-password"
+        onkeydown="if(event.key==='Enter')doLogin()"/>
+    </div>
+    <button class="al-btn" onclick="doLogin()">${t('login')}</button>
+    <div class="al-hint">${t('loginHint')}</div>
+    <br/>
+    <button class="al-back" onclick="S.pg='settings';render()">← Back</button>
+  </div>
+</div>`;
+  }
+
+  // ── Dashboard ──
+  const stats={
+    total:TT.length, pub:TT.filter(b=>b.type==='PUB').length,
+    prv:TT.filter(b=>b.type==='PRV').length,
+    buses:[...new Set(TT.map(b=>b.n))].length,
+    stops:[...new Set([...TT.map(b=>b.src),...TT.map(b=>b.dst)])].length,
+    v:TT.filter(b=>b.dir==='V').length, k:TT.filter(b=>b.dir==='K').length,
+  };
+
+  const filt=TT.filter(b=>{
+    if(!S.adminSearch) return true;
+    const q=norm(S.adminSearch);
+    return norm(b.n).includes(q)||norm(b.src).includes(q)||norm(b.dst).includes(q)||b.td.toLowerCase().includes(q);
+  });
+
+  const pages={
+    dashboard:`
+      <div class="adm-title">📊 Dashboard</div>
+      <div class="adm-sub">SECE Bus Stop · All data is embedded (no server required)</div>
+      <div class="stat-grid">
+        <div class="stat-c"><div class="stat-icon">🕐</div><div class="stat-num">${stats.total}</div><div class="stat-lbl">${t('totalE')}</div></div>
+        <div class="stat-c"><div class="stat-icon">🚌</div><div class="stat-num">${stats.buses}</div><div class="stat-lbl">${t('busNums')}</div></div>
+        <div class="stat-c"><div class="stat-icon">🚏</div><div class="stat-num">${stats.stops}</div><div class="stat-lbl">${t('stopsC')}</div></div>
+        <div class="stat-c"><div class="stat-icon">🏛️</div><div class="stat-num">${stats.pub}</div><div class="stat-lbl">${t('pubBuses')}</div></div>
+        <div class="stat-c"><div class="stat-icon">🏢</div><div class="stat-num">${stats.prv}</div><div class="stat-lbl">${t('prvBuses')}</div></div>
+        <div class="stat-c"><div class="stat-icon">➡️</div><div class="stat-num">${stats.v}</div><div class="stat-lbl">${t('toVas')}</div></div>
+        <div class="stat-c"><div class="stat-icon">⬅️</div><div class="stat-num">${stats.k}</div><div class="stat-lbl">${t('toKin')}</div></div>
+      </div>
+      <div style="background:#fff;border-radius:16px;padding:16px;border:1.5px solid #e0e7ff;">
+        <p style="font-weight:800;margin-bottom:8px;">ℹ️ System Info</p>
+        <p style="font-size:.85rem;color:#64748b;margin-top:4px;">✅ Standalone mode: No backend required</p>
+        <p style="font-size:.85rem;color:#64748b;margin-top:4px;">📡 Live GPS tracking: Not connected</p>
+        <p style="font-size:.85rem;color:#64748b;margin-top:4px;">🔐 Admin credentials: admin / admin123</p>
+      </div>`,
+
+    timetables:`
+      <div class="adm-title">🕐 Timetables</div>
+      <div class="adm-sub">All ${TT.length} SECE Bus Timetable Entries</div>
+      <input class="adm-search" placeholder="Search bus number, source, destination..."
+        value="${S.adminSearch}" oninput="S.adminSearch=this.value;render()"/>
+      <div class="adm-table-wrap">
+        <table>
+          <thead><tr><th>Bus</th><th>From</th><th>To</th><th>Time</th><th>Direction</th><th>Type</th></tr></thead>
+          <tbody>
+            ${filt.map(b=>`<tr>
+              <td><strong style="color:${busCol(b.n)};">${b.n}</strong></td>
+              <td>${tStop(b.src)}</td><td>${tStop(b.dst)}</td>
+              <td><strong>${b.td}</strong></td>
+              <td style="font-size:.75rem;">${b.dir==='V'?'→ '+tStop('Vadasithur'):'← '+tStop('Kinathukadavu')}</td>
+              <td><span style="background:${b.type==='PUB'?'#dcfce7':'#fef3c7'};color:${b.type==='PUB'?'#166534':'#92400e'};padding:2px 8px;border-radius:10px;font-size:.75rem;font-weight:800;">${b.type}</span></td>
+            </tr>`).join('')}
+          </tbody>
+        </table>
+        <div style="padding:10px 14px;font-size:.8rem;color:#94a3b8;border-top:1px solid #f1f5f9;">
+          Showing ${filt.length} of ${TT.length}
+        </div>
+      </div>`,
+
+    buses:`
+      <div class="adm-title">🚌 Bus Numbers</div>
+      <div class="adm-sub">Unique bus numbers in SECE timetable</div>
+      <div class="adm-table-wrap">
+        <table>
+          <thead><tr><th>Bus</th><th>Type</th><th>Entries</th><th>Destinations</th></tr></thead>
+          <tbody>
+            ${[...new Set(TT.map(b=>b.n))].map(num=>{
+              const ents=TT.filter(b=>b.n===num);
+              const dsts=[...new Set(ents.map(b=>b.dst))].join(', ');
+              const typ=ents[0].type;
+              return `<tr>
+                <td><strong style="color:${busCol(num)};font-size:1.1rem;">${num}</strong></td>
+                <td><span style="background:${typ==='PUB'?'#dcfce7':'#fef3c7'};color:${typ==='PUB'?'#166534':'#92400e'};padding:2px 8px;border-radius:10px;font-size:.75rem;font-weight:800;">${typ}</span></td>
+                <td><strong>${ents.length}</strong></td>
+                <td style="font-size:.8rem;">${dsts}</td>
+              </tr>`;
+            }).join('')}
+          </tbody>
+        </table>
+      </div>`,
+
+    stops:`
+      <div class="adm-title">🚏 Stops</div>
+      <div class="adm-sub">All stops served via SECE</div>
+      <div class="adm-table-wrap">
+        <table>
+          <thead><tr><th>Stop</th><th>As Source</th><th>As Destination</th></tr></thead>
+          <tbody>
+            ${STOPS.map(s=>{
+              const src=TT.filter(b=>norm(b.src)===norm(s)).length;
+              const dst=TT.filter(b=>norm(b.dst)===norm(s)).length;
+              return `<tr><td><strong>${s}</strong></td><td>${src||'—'}</td><td>${dst||'—'}</td></tr>`;
+            }).join('')}
+          </tbody>
+        </table>
+      </div>`,
+  };
+
+  return `
+<div class="admin-wrap">
+  <div class="admin-side">
+    <div class="adm-side-hdr"><h2>🚌 RouteX</h2><p>Admin Panel</p></div>
+    <div class="adm-nav">
+      ${[['dashboard',t('dash')],['timetables',t('ttbl')],['buses',t('busL')],['stops',t('stopsL')]].map(([id,lbl])=>
+        `<button class="adm-nav-btn ${S.adminPg===id?'on':''}" onclick="S.adminPg='${id}';render()">${lbl}</button>`).join('')}
+    </div>
+    <div class="adm-foot">
+      <button onclick="S.adminIn=false;S.pg='settings';render()">${t('logout')}</button>
+      <button onclick="S.pg='home';render()">${t('backApp')}</button>
+    </div>
+  </div>
+  <div class="admin-main">${pages[S.adminPg]||pages.dashboard}</div>
+</div>`;
+}
+
+function doLogin(){
+  const u=(document.getElementById('au')||{}).value||'';
+  const p=(document.getElementById('ap')||{}).value||'';
+  const errEl=document.getElementById('al-err');
+  // Simple local credential check — admin / admin123
+  if(u.trim()==='admin' && p.trim()==='admin123'){
+    S.adminIn=true; S.adminPg='dashboard';
+    render();
+  } else {
+    if(errEl) errEl.innerHTML=`<div class="al-error">❌ ${t('badCreds')}</div>`;
+  }
+}
+
+// ── Voice Modal ────────────────────────────────────────────────
+function voiceModalHTML(){
+  if(!S.voiceOpen) return '';
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  return `
+<div class="overlay" onclick="if(event.target===this){stopMic();S.voiceOpen=false;render();}">
+  <div class="voice-modal">
+    <button class="mic-ring ${S.isListening?'live':'idle'}"
+      onclick="${S.isListening?'stopMic()':'startMic()'}">
+      ${S.isListening?'🛑':'🎤'}
+    </button>
+    <div class="mic-status">
+      ${S.isListening?t('listening'):S.transcript?t('youSaid'):t('micTap')}
+    </div>
+    <div class="mic-hint">
+      ${S.lang==='ta'?'எ.கா: "Pollachi poganum"':'E.g: "Take me to Pollachi"'}
+    </div>
+    ${S.transcript?`<div class="transcript-preview">"${S.transcript}"</div>`:'<div class="transcript-preview" style="color:#94a3b8;font-weight:600;font-size:.85rem;">Your words will appear here…</div>'}
+    ${!SR?`<div style="background:#fef2f2;border:2px solid #fca5a5;border-radius:12px;padding:10px;color:#dc2626;font-size:.85rem;font-weight:700;margin-bottom:12px;">Use Chrome or Edge for voice input.</div>`:''}
+    <button class="mic-cancel" onclick="stopMic();S.voiceOpen=false;render()">✕ Close</button>
+  </div>
+</div>`;
+}
+
+// ── Main Render ────────────────────────────────────────────────
+function render(){
+  // Apply text scale & body class
+  document.documentElement.style.fontSize = (S.textScale||1.1)*14 + 'px';
+  document.body.style.fontFamily = "'Nunito', sans-serif";
+
+  const root=document.getElementById('root');
+  if(!root) return;
+
+  // Admin page = full screen
+  if(S.pg==='admin'){
+    root.innerHTML = pgAdmin() + voiceModalHTML();
+    return;
+  }
+
+  const navItems = S.elderMode
+    ? [['home','🏠',t('home')],['search','🔍',t('search')],['settings','⚙️',t('settings')]]
+    : [['home','🏠',t('home')],['search','🔍',t('search')],['buses','🚌',t('buses')],['favs','❤️',t('saved')],['settings','⚙️',t('settings')]];
+
+  const pages = {home:pgHome,search:pgSearch,buses:pgBuses,favs:pgFavs,settings:pgSettings};
+  const pageHTML = (pages[S.pg]||pgHome)();
+
+  root.innerHTML = `
+<div id="root-inner">
+  <!-- Header -->
+  <div class="hdr">
+    <div class="hdr-row">
+      <div class="logo">
+        <div class="logo-icon">🚌</div>
+        <div class="logo-text">
+          <h1>RouteX</h1>
+          <p>SECE Bus Stop · ${new Date().toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'})}</p>
+        </div>
+      </div>
+      <div style="display:flex;align-items:center;gap:6px;">
+        ${S.elderMode?'<span style="background:rgba(255,255,255,.2);color:#fff;border:1px solid rgba(255,255,255,.3);padding:4px 10px;border-radius:20px;font-size:.7rem;font-weight:800;">👴 Elder</span>':''}
+      </div>
+    </div>
+    <div class="hdr-actions">
+      <button class="hdr-btn" onclick="S.lang=S.lang==='en'?'ta':'en';save();render()">
+        🌐 ${S.lang==='en'?'தமிழ்':'English'}
+      </button>
+      <button class="hdr-btn" onclick="speak(document.querySelector('h2,h3')?.textContent||'RouteX bus information')">
+        🔊 Read
+      </button>
+    </div>
+  </div>
+
+  <!-- Page content -->
+  <div style="min-height:calc(100vh - 130px);">${pageHTML}</div>
+
+  <!-- Bottom Nav -->
+  <nav class="bnav">
+    ${navItems.map(([id,ic,lb])=>`
+      <button class="nav-btn ${S.pg===id?'active':''}"
+        onclick="S.pg='${id}';if('${id}'!=='search')S.searchQ='';render()">
+        <span class="nav-icon">${ic}</span>
+        <span>${lb}</span>
+      </button>`).join('')}
+  </nav>
+
+  ${voiceModalHTML()}
+</div>`;
+}
+
+// ── Expose globals ─────────────────────────────────────────────
+Object.assign(window,{doSearch,toggleFav,toggleExp,hearBus,openVoice,startMic,stopMic,speak,doPlan,doLogin,S,TT,render,save});
+
+// ── Init ───────────────────────────────────────────────────────
+render();
+setInterval(()=>{ if(S.pg==='home') render(); }, 60000);
+</script>
+</body>
+</html>
